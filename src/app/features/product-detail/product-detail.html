@@ -1,0 +1,133 @@
+<main class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+  <a
+    routerLink="/"
+    class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-950"
+    >← Back to products</a
+  >
+
+  @if (state().loading) {
+    <div class="mt-8 grid animate-pulse gap-10 lg:grid-cols-2">
+      <div class="aspect-square rounded-3xl bg-slate-100"></div>
+      <div class="space-y-5 py-6">
+        <div class="h-4 w-1/4 rounded bg-slate-100"></div>
+        <div class="h-12 w-4/5 rounded bg-slate-100"></div>
+        <div class="h-6 w-1/3 rounded bg-slate-100"></div>
+        <div class="h-24 rounded bg-slate-100"></div>
+      </div>
+    </div>
+  } @else if (state().error || !state().product) {
+    <div class="mt-10 rounded-3xl border border-rose-200 bg-rose-50 p-10 text-center">
+      <h1 class="text-2xl font-black text-rose-900">{{ state().error }}</h1>
+      <a
+        routerLink="/"
+        class="mt-5 inline-block rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white"
+        >Return to catalogue</a
+      >
+    </div>
+  } @else {
+    @let product = state().product!;
+    <div class="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <section>
+        <div class="relative aspect-square overflow-hidden rounded-3xl bg-slate-50">
+          <img
+            [ngSrc]="imageFor(product)"
+            [alt]="product.title"
+            fill
+            priority
+            class="object-contain p-10"
+          />
+        </div>
+        @if (product.images.length > 1) {
+          <div class="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-5">
+            @for (image of product.images; track image) {
+              <button
+                type="button"
+                (click)="selectedImage.set(image)"
+                class="relative aspect-square overflow-hidden rounded-2xl border border-slate-200 bg-white hover:border-indigo-500"
+              >
+                <img
+                  [ngSrc]="image"
+                  [alt]="product.title + ' alternate view'"
+                  fill
+                  class="object-contain p-2"
+                />
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="py-2 lg:py-8">
+        <div class="flex flex-wrap items-center gap-3">
+          <span
+            class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-indigo-700"
+            >{{ product.category | titlecase }}</span
+          >
+          <span class="text-sm font-bold text-amber-600"
+            >★ {{ product.rating | number: '1.1-1' }}</span
+          >
+          <span class="text-sm text-slate-500">{{ product.reviews.length }} reviews</span>
+        </div>
+
+        <h1 class="mt-5 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
+          {{ product.title }}
+        </h1>
+        @if (product.brand) {
+          <p class="mt-3 text-sm font-semibold text-slate-500">By {{ product.brand }}</p>
+        }
+        <p class="mt-6 text-3xl font-black text-slate-950">{{ product.price | currency }}</p>
+        <p class="mt-6 text-base leading-8 text-slate-600">{{ product.description }}</p>
+
+        <dl class="mt-8 grid gap-3 rounded-3xl bg-slate-50 p-6 text-sm sm:grid-cols-2">
+          <div>
+            <dt class="font-bold text-slate-950">Availability</dt>
+            <dd class="mt-1 text-slate-500">{{ product.availabilityStatus }}</dd>
+          </div>
+          <div>
+            <dt class="font-bold text-slate-950">Shipping</dt>
+            <dd class="mt-1 text-slate-500">{{ product.shippingInformation }}</dd>
+          </div>
+          <div>
+            <dt class="font-bold text-slate-950">Warranty</dt>
+            <dd class="mt-1 text-slate-500">{{ product.warrantyInformation }}</dd>
+          </div>
+          <div>
+            <dt class="font-bold text-slate-950">Returns</dt>
+            <dd class="mt-1 text-slate-500">{{ product.returnPolicy }}</dd>
+          </div>
+        </dl>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div
+            class="flex h-14 items-center justify-between rounded-2xl border border-slate-200 bg-white px-2 sm:w-40"
+          >
+            <button
+              type="button"
+              (click)="decrease()"
+              class="grid size-10 place-items-center rounded-xl text-xl font-bold hover:bg-slate-100"
+              aria-label="Decrease quantity"
+            >
+              −
+            </button>
+            <span class="font-black">{{ quantity() }}</span>
+            <button
+              type="button"
+              (click)="increase(product)"
+              class="grid size-10 place-items-center rounded-xl text-xl font-bold hover:bg-slate-100"
+              aria-label="Increase quantity"
+            >
+              +
+            </button>
+          </div>
+          <button
+            type="button"
+            (click)="add(product)"
+            class="h-14 flex-1 rounded-2xl bg-slate-950 px-8 font-bold text-white transition hover:bg-indigo-600"
+          >
+            Add to cart — {{ product.price * quantity() | currency }}
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+</main>

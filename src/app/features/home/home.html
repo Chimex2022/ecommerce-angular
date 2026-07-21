@@ -1,0 +1,188 @@
+<main>
+  <section class="overflow-hidden border-b border-slate-200 bg-slate-950 text-white">
+    <div class="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+      <div class="absolute -right-32 -top-32 size-96 rounded-full bg-indigo-500/25 blur-3xl"></div>
+      <div class="absolute -bottom-40 left-1/4 size-80 rounded-full bg-cyan-400/15 blur-3xl"></div>
+      <div class="relative max-w-3xl">
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-indigo-200"
+        >
+          Built with Angular 22 + Tailwind CSS
+        </span>
+        <h1 class="mt-6 text-4xl font-black tracking-tight sm:text-6xl">
+          Learn Angular by building a store that feels real.
+        </h1>
+        <p class="mt-6 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+          Browse live API data, search products, filter categories, open details, and keep a
+          persistent shopping cart.
+        </p>
+
+        <form
+          (submit)="$event.preventDefault(); applySearch()"
+          class="mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row"
+        >
+          <label for="product-search" class="sr-only">Search products</label>
+          <div class="relative flex-1">
+            <svg
+              viewBox="0 0 24 24"
+              class="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="product-search"
+              type="search"
+              [value]="searchDraft()"
+              (input)="updateSearchDraft($any($event.target).value)"
+              placeholder="Try “phone”, “beauty”, or “laptop”"
+              class="h-14 w-full rounded-2xl border border-white/10 bg-white px-12 text-slate-950 shadow-xl outline-none transition placeholder:text-slate-400 focus:ring-4 focus:ring-indigo-500/30"
+            />
+            @if (searchDraft()) {
+              <button
+                type="button"
+                (click)="clearSearch()"
+                class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-950"
+                aria-label="Clear search"
+              >
+                ×
+              </button>
+            }
+          </div>
+          <button
+            type="submit"
+            class="h-14 rounded-2xl bg-indigo-500 px-7 font-bold text-white shadow-xl shadow-indigo-950/40 transition hover:bg-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-400/30"
+          >
+            Search products
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="products" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-6">
+      <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+        <div>
+          <p class="text-sm font-bold uppercase tracking-wider text-indigo-600">Catalogue</p>
+          <h2 class="mt-2 text-3xl font-black tracking-tight text-slate-950">
+            @if (searchTerm()) {
+              Results for “{{ searchTerm() }}”
+            } @else if (selectedCategory() !== 'all') {
+              {{ selectedCategory() | titlecase }} products
+            } @else {
+              Explore all products
+            }
+          </h2>
+          @if (!productState().loading) {
+            <p class="mt-2 text-sm text-slate-500">
+              {{ productState().data.total }} products found
+            </p>
+          }
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto pb-2 lg:max-w-2xl">
+          <button
+            type="button"
+            (click)="chooseCategory('all')"
+            [class]="
+              selectedCategory() === 'all'
+                ? 'whitespace-nowrap rounded-full bg-slate-950 px-4 py-2 text-sm font-bold text-white'
+                : 'whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-600 hover:border-slate-400'
+            "
+          >
+            All
+          </button>
+          @for (category of categories(); track category) {
+            <button
+              type="button"
+              (click)="chooseCategory(category)"
+              [class]="
+                selectedCategory() === category
+                  ? 'whitespace-nowrap rounded-full bg-slate-950 px-4 py-2 text-sm font-bold text-white'
+                  : 'whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-600 hover:border-slate-400'
+              "
+            >
+              {{ category | titlecase }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (productState().loading) {
+        <div
+          class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          aria-label="Loading products"
+        >
+          @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
+            <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+              <div class="aspect-square animate-pulse bg-slate-100"></div>
+              <div class="space-y-3 p-5">
+                <div class="h-3 w-1/3 animate-pulse rounded bg-slate-100"></div>
+                <div class="h-5 w-4/5 animate-pulse rounded bg-slate-100"></div>
+                <div class="h-4 w-full animate-pulse rounded bg-slate-100"></div>
+                <div class="h-4 w-3/4 animate-pulse rounded bg-slate-100"></div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else if (productState().error) {
+        <div class="rounded-3xl border border-rose-200 bg-rose-50 p-8 text-center">
+          <p class="font-bold text-rose-800">{{ productState().error }}</p>
+          <button
+            type="button"
+            (click)="clearSearch()"
+            class="mt-4 rounded-xl bg-rose-700 px-4 py-2 text-sm font-bold text-white"
+          >
+            Try again
+          </button>
+        </div>
+      } @else if (productState().data.products.length === 0) {
+        <div class="rounded-3xl border border-dashed border-slate-300 p-12 text-center">
+          <p class="text-lg font-bold text-slate-900">No products matched your search.</p>
+          <button
+            type="button"
+            (click)="clearSearch()"
+            class="mt-4 text-sm font-bold text-indigo-600 hover:text-indigo-800"
+          >
+            Show all products
+          </button>
+        </div>
+      } @else {
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          @for (product of productState().data.products; track product.id) {
+            <app-product-card [product]="product" (addToCart)="addProduct($event)" />
+          }
+        </div>
+      }
+
+      @if (!productState().loading && productState().data.total > pageSize) {
+        <nav class="mt-6 flex items-center justify-center gap-4" aria-label="Product pagination">
+          <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="page() === 1"
+            class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Previous
+          </button>
+          <span class="text-sm font-semibold text-slate-500"
+            >Page {{ page() }} of {{ totalPages() }}</span
+          >
+          <button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="page() === totalPages()"
+            class="rounded-xl bg-slate-950 px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+          </button>
+        </nav>
+      }
+    </div>
+  </section>
+</main>

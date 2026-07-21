@@ -1,0 +1,64 @@
+<header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+    <a routerLink="/" class="flex items-center gap-3" aria-label="NgShop home">
+      <span
+        class="grid size-10 place-items-center rounded-2xl bg-slate-950 text-white shadow-lg shadow-slate-300"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="size-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M6 7h12l-1 13H7L6 7Z" />
+          <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+        </svg>
+      </span>
+      <span>
+        <span class="block text-lg font-black tracking-tight text-slate-950">NgShop</span>
+        <span class="hidden text-xs font-medium text-slate-500 sm:block"
+          >Angular 22 demo store</span
+        >
+      </span>
+    </a>
+
+    <nav class="flex items-center gap-2" aria-label="Primary navigation">
+      <a
+        routerLink="/"
+        routerLinkActive="bg-slate-100 text-slate-950"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+      >
+        Products
+      </a>
+      <a
+        routerLink="/cart"
+        routerLinkActive="bg-slate-100 text-slate-950"
+        class="relative flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="size-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M3 3h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L20 7H6" />
+          <circle cx="10" cy="20" r="1" />
+          <circle cx="17" cy="20" r="1" />
+        </svg>
+        <span class="hidden sm:inline">Cart</span>
+        @if (cart.totalItems() > 0) {
+          <span
+            class="grid min-w-5 place-items-center rounded-full bg-indigo-600 px-1.5 py-0.5 text-[11px] font-bold text-white"
+          >
+            {{ cart.totalItems() }}
+          </span>
+        }
+      </a>
+    </nav>
+  </div>
+</header>
